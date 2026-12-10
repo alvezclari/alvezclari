@@ -13,6 +13,9 @@ GITHUB_TOKEN (no GitHub Actions ela já existe). Sem token, gera uma prévia
 com dados de exemplo e avisa isso no próprio desenho.
 """
 import argparse
+import base64
+import io
+import re
 import datetime as dt
 import json
 import math
@@ -24,8 +27,8 @@ from pathlib import Path
 USER = "alvezclari"
 OUT = Path(__file__).resolve().parent.parent / "assets"
 
-SERIF = "Georgia, 'Times New Roman', serif"
-SANS = "'Segoe UI', -apple-system, Helvetica, Arial, sans-serif"
+SERIF = "'Bricolage Grotesque', Inter, sans-serif"
+SANS = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 THEMES = {
     "hanami": dict(
@@ -131,7 +134,7 @@ def branch_art(t, rnd, glow):
     return "".join(out) + f'<g{filt}>{"".join(flowers)}</g>'
 
 
-def petals_rain(rnd, colors, n=14, w=1200, h=400, x0=300, size=(.35, .6)):
+def petals_rain(rnd, colors, n=14, w=1200, h=400, x0=300, size=(.35, .6), alpha=.85):
     css, els = [], []
     for i in range(n):
         x = rnd.uniform(x0, w + 100)
@@ -144,12 +147,13 @@ def petals_rain(rnd, colors, n=14, w=1200, h=400, x0=300, size=(.35, .6)):
                    f".p{i}{{animation:p{i} {dur:.1f}s linear {delay:.1f}s infinite}}")
         s = rnd.uniform(*size)
         els.append(f'<g class="p{i}"><path d="{PETAL}" transform="scale({s:.2f})" '
-                   f'fill="{rnd.choice(colors)}" opacity=".85"/></g>')
+                   f'fill="{rnd.choice(colors)}" opacity="{alpha}"/></g>')
     return "".join(css), "".join(els)
 
 
+SHOW_CV = True  # mude para True quando o currículo em PDF estiver no repositório
 BUTTONS = [  # (rótulo, ícone, x, largura) — x/largura definem também o recorte de cada link
-    ("E-mail", "mail", 64, 132), ("LinkedIn", "in", 210, 146)]
+    ("E-mail", "mail", 64, 132), ("LinkedIn", "in", 210, 146)] + ([("Currículo", "pdf", 370, 156)] if SHOW_CV else [])
 HERO_H, SPLIT = 400, 284
 
 
@@ -162,6 +166,9 @@ def hero_button(t, night, label, icon, x, w, y=300):
     elif icon == "in":
         ic = (f'<rect x="{cx-9}" y="{cy-9}" width="18" height="18" rx="3.5" fill="{fg}"/>'
               f'<text x="{cx}" y="{cy+5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="{bg}">in</text>')
+    elif icon == "pdf":
+        ic = (f'<path d="M{cx-7} {cy-9}H{cx+3}L{cx+8} {cy-4}V{cy+9}H{cx-7}Z" fill="none" stroke="{fg}" stroke-width="1.8" stroke-linejoin="round"/>'
+              f'<path d="M{cx+3} {cy-9}V{cy-4}H{cx+8}M{cx-3} {cy+1}H{cx+4}M{cx-3} {cy+5}H{cx+4}" fill="none" stroke="{fg}" stroke-width="1.5"/>')
     else:
         ic = f'<use href="#f" transform="translate({cx} {cy}) scale(.5)"/>'
     return (f'<rect x="{x}" y="{y}" width="{w}" height="46" rx="23" fill="{bg}"/>{ic}'
@@ -234,10 +241,10 @@ def hero(theme, vb=(0, 0, 1200, HERO_H)):
 {branch_art(t, rnd, night)}
 {rain}
 <g font-family="{SANS}">
-<text x="64" y="112" font-size="18" fill="{text_role}">Engenharia de Software · UnB · IA e dados</text>
+<text x="64" y="112" font-size="18" fill="{text_role}">Engenharia de Software &amp; Inteligência Artificial</text>
 <text x="62" y="184" font-family="{SERIF}" font-size="66" fill="{t["ink"]}">Maria Clara Alves</text>
-<text x="64" y="228" font-size="19" fill="{t["soft"]}">Residente em Inteligência Artificial no Instituto Eldorado</text>
-<text x="64" y="256" font-size="19" fill="{t["soft"]}">e estudante de Engenharia de Software na UnB</text>
+<text x="64" y="228" font-size="19" fill="{t["soft"]}">Machine Learning, NLP, IA generativa com RAG e arquitetura</text>
+<text x="64" y="256" font-size="19" fill="{t["soft"]}">de soluções · residente em IA no Instituto Eldorado · UnB</text>
 {buttons}
 </g>
 {front}
@@ -299,7 +306,7 @@ MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", 
 def florada(theme, total, weeks, sample):
     t = THEMES[theme]
     night = theme == "yozakura"
-    cell, x0, y0 = 20, 70, 104
+    cell, x0, y0 = 20, 70, 52
     width = x0 + len(weeks) * cell + 40
     height = y0 + 7 * cell + 64
     defs = []
@@ -335,10 +342,10 @@ def florada(theme, total, weeks, sample):
         legend.append(f'<circle cx="{lx}" cy="{height-31}" r="2.4" fill="{t["levels"][0]}"/>' if lvl == 0
                       else f'<use href="#l{lvl}" transform="translate({lx} {height-31})"/>')
     legend.append(f'<text x="{legend_x + 5*24 + 4}" y="{height-26}">mais</text>')
-    note = " · prévia com dados de exemplo" if sample else ""
+    note = "prévia com dados de exemplo" if sample else ""
     glow = ' filter="url(#glow)"' if night else ""
     lanterns = ""
-    if night:
+    if False:  # sem espaço para as lanternas desde que o título saiu
         lanterns = "".join(
             f'<g class="lamp" style="transform-origin:{x}px 0px;animation-delay:{i*.8:.1f}s">'
             f'<line x1="{x}" y1="0" x2="{x}" y2="22" stroke="#1c0709" stroke-width="1.2"/>'
@@ -360,11 +367,10 @@ def florada(theme, total, weeks, sample):
 .lamp{{animation:sway 5s ease-in-out infinite}}@keyframes sway{{0%,100%{{transform:rotate(-3deg)}}50%{{transform:rotate(3deg)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 </style>
-<rect width="{width}" height="{height}" rx="24" fill="{t["card"]}" stroke="{t["line"]}"/>
+<rect width="{width}" height="{height}" rx="24" fill="url(#cg)" stroke="{t["line"]}"/>
 {lanterns}
 <g font-family="{SANS}">
-<text x="{x0}" y="46" font-family="{SERIF}" font-size="28" fill="{t["ink"]}">Florada de contribuições</text>
-<text x="{x0}" y="72" font-size="15" fill="{t["soft"]}">{total} contribuições nos últimos 12 meses{note}</text>
+<text x="{x0}" y="{height-26}" font-size="12" fill="{t["soft"]}">{note}</text>
 <g font-size="12" fill="{t["soft"]}">{"".join(months)}{days}</g>
 <g{glow}>{"".join(cells)}</g>
 <g font-size="12" fill="{t["soft"]}">{"".join(legend)}</g>
@@ -375,11 +381,16 @@ def florada(theme, total, weeks, sample):
 # ---------- habilidades ----------
 
 SKILLS = [
-    ("Linguagens", ["Python", "C e C++", "JavaScript"]),
-    ("Dados e IA", ["Machine Learning", "Análise de dados (EDA)", "Pipelines e ETL", "Streamlit", "Excel e Sheets"]),
-    ("Banco de dados", ["SQL e MySQL", "PostgreSQL + Prisma", "Modelagem de dados", "Data Warehouse"]),
-    ("Engenharia", ["Git e GitHub", "APIs REST", "Requisitos e MVP", "Algoritmos e grafos", "CATIA e CAD"]),
-    ("Infra física", ["Hardware", "Eletrônica"]),
+    ("Linguagens", ["Python", "C++", "C", "JavaScript", "SQL"]),
+    ("IA generativa", ["RAG", "Sistemas multiagente", "Qdrant", "Busca híbrida", "Guardrails"]),
+    ("ML e NLP", ["scikit-learn", "PyTorch", "Hugging Face", "Fine-tuning", "Ensembles e calibração"]),
+    ("Dados e MLOps", ["pandas", "NumPy", "EDA", "Pipelines e ETL", "MLflow", "Git LFS", "Web scraping"]),
+    ("Arquitetura", ["Camadas desacopladas", "Contratos de serviço", "Diagramas", "ADRs"]),
+    ("Segurança", ["LGPD", "Privacy by design", "STRIDE", "OWASP Top 10 for LLM"]),
+    ("Web e APIs", ["FastAPI", "Flask", "REST e OpenAPI", "React", "Streamlit", "Docker"]),
+    ("Banco de dados", ["PostgreSQL", "MySQL", "Prisma ORM", "Modelagem de dados", "Data Warehouse"]),
+    ("Engenharia", ["Scrum", "Requisitos e MVPs", "pytest", "Git e GitHub", "Algoritmos e grafos"]),
+    ("Ferramentas", ["Excel e Sheets", "CATIA", "Hardware", "Eletrônica"]),
 ]
 
 
@@ -410,18 +421,18 @@ def skills(theme):
     body, k = [], 0
     for cat, line, ry, ci in rows:
         if cat:
-            body.append(f'<rect x="{x_lab-2}" y="{ry+12}" width="12" height="12" rx="6" fill="{tones[ci]}" stroke="{t["line"]}"/>'
+            body.append(f'<rect x="{x_lab-2}" y="{ry+12}" width="12" height="12" rx="6" fill="{tones[ci % len(tones)]}" stroke="{t["line"]}"/>'
                         f'<text x="{x_lab+20}" y="{ry+27}" font-family="{SERIF}" font-size="21" fill="{t["ink"]}">{esc(cat)}</text>')
         for it, x, w in line:
             k += 1
             body.append(f'<g class="pop" style="animation-delay:{.2 + k*.06:.2f}s">'
-                        f'<rect x="{x}" y="{ry}" width="{w:.0f}" height="40" rx="20" fill="{tones[ci]}" stroke="{t["line"]}"/>'
+                        f'<rect x="{x}" y="{ry}" width="{w:.0f}" height="40" rx="20" fill="{tones[ci % len(tones)]}" stroke="{t["line"]}"/>'
                         f'<text x="{x + w/2:.0f}" y="{ry+26}" text-anchor="middle" font-size="15" fill="{t["ink"]}">{esc(it)}</text></g>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" width="1200" height="{height}" role="img">
 <title>Habilidades: {esc("; ".join(c + ": " + ", ".join(i) for c, i in SKILLS))}</title>
 <style>.pop{{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}}
 @keyframes pop{{from{{opacity:0;transform:scale(.6)}}}}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
-<rect width="1200" height="{height}" rx="24" fill="{t["card"]}" stroke="{t["line"]}"/>
+<rect width="1200" height="{height}" rx="24" fill="url(#cg)" stroke="{t["line"]}"/>
 <g font-family="{SANS}">{"".join(body)}</g>
 </svg>'''
 
@@ -429,14 +440,14 @@ def skills(theme):
 # ---------- cards de projeto ----------
 
 PROJECTS = [
-    dict(slug="sociodigital", kicker="Residência em IA · Challenge 2", title="Sócio Digital", button="Repositório",
+    dict(slug="sociodigital", kicker="Projeto · nov – dez 2026", title="Sócio Digital", button="Repositório",
          url="https://github.com/SocioDigital-Official/RES-IA-Challenge-2",
-         desc="Assistente fiscal para MEIs e pequenos negócios: responde citando a norma, acompanha a situação fiscal e vira tarefas.",
-         high="RAG com citações · multiagente · LLM local", stack="FastAPI · React + TypeScript · PostgreSQL · Qdrant · Ollama"),
-    dict(slug="verificai", kicker="IA aplicada a notícias", title="VerificAI", button="Repositório",
+         desc="Copiloto fiscal com IA generativa para MEIs: responde com base na legislação via RAG, cita a norma e gera tarefas.",
+         high="Arquitetura de soluções · LGPD · STRIDE e OWASP LLM", stack="FastAPI · PostgreSQL · Redis · Qdrant · Docker · React"),
+    dict(slug="verificai", kicker="Projeto · set – out 2026", title="VerificAI", button="Repositório",
          url="https://github.com/alvezclari/verificAI",
-         desc="Recebe a URL de uma notícia e estima o risco de desinformação com um ensemble de modelos executado localmente.",
-         high="F1 macro 0,88 · ROC AUC 0,96 no teste", stack="Python · Flask · scikit-learn · mDeBERTa-v3"),
+         desc="Indicador de confiabilidade de notícias: recebe a URL e devolve pontuação de 0 a 100 com os trechos que pesaram.",
+         high="F1 macro 0,88 · ROC AUC 0,96 · 42.591 registros", stack="mDeBERTa-v3 · PyTorch · scikit-learn · Flask · MLflow"),
     dict(slug="iogurt", kicker="Projeto na UnB · 2026", title="IOGURT", button="GitHub",
          url="https://github.com/iogurt-startup",
          desc="Plataforma web para clínicas veterinárias: pacientes e tutores, agenda, prontuários, vacinação e exames.",
@@ -472,10 +483,10 @@ def project_card(theme, pr):
     desc = "".join(f'<text x="34" y="{150 + i*27}" font-size="17" fill="{desc_c}">{esc(l)}</text>'
                    for i, l in enumerate(wrap(pr["desc"], 17, 430)))
     pcol = ("#f7c3cf", "#fde4ea", "#f0a7b9") if night else ("#f0a7b9", "#e98aa3", "#f7c3cf")
-    css, rain = petals_rain(random.Random(pr["slug"]), pcol, n=5, w=600, h=320, x0=120, size=(.8, 1.1))
+    css, rain = petals_rain(random.Random(pr["slug"]), pcol, n=5, w=600, h=320, x0=120, size=(.8, 1.1), alpha=.5)
     css += (".u{animation:up .8s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(12px)}}"
             ".btn{animation:up .8s cubic-bezier(.2,.8,.2,1) .1s both,pulse 3.4s ease-in-out 1.6s infinite}"
-            "@keyframes pulse{50%{stroke-opacity:1;stroke-width:2.6}}"
+            "@keyframes pulse{50%{opacity:.8}}"
             ".hl{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.2s ease-out 1s forwards}@keyframes draw{to{stroke-dashoffset:0}}"
             "@media (prefers-reduced-motion:reduce){*{animation:none!important}.hl{stroke-dashoffset:0}}")
     g2 = "#4d1320" if night else "#fbeeec"
@@ -493,8 +504,8 @@ def project_card(theme, pr):
         f'<g clip-path="url(#c)">{rain}</g>\n'
         f'<g font-family="{SANS}">'
         f'<text class="u" x="34" y="52" font-size="14" font-weight="600" fill="{kick}">{esc(pr["kicker"])}</text>'
-        f'<rect class="btn" x="{W-34-bw:.0f}" y="28" width="{bw:.0f}" height="38" rx="19" fill="none" stroke="{kick}" stroke-opacity=".6" stroke-width="1.5"/>'
-        f'<text class="u" style="animation-delay:.1s" x="{W-34-bw/2:.0f}" y="53" text-anchor="middle" font-size="16" font-weight="600" fill="{kick}">{esc(pr["button"])} ↗</text>'
+        f'<rect class="btn" x="{W-34-bw:.0f}" y="28" width="{bw:.0f}" height="38" rx="19" fill="{kick}"/>'
+        f'<text class="u" style="animation-delay:.1s" x="{W-34-bw/2:.0f}" y="53" text-anchor="middle" font-size="16" font-weight="600" fill="{"#3a0d14" if night else "#fffaf6"}">{esc(pr["button"])} ↗</text>'
         f'<text class="u" style="animation-delay:.15s" x="33" y="110" font-family="{SERIF}" font-size="40" fill="{t["ink"]}">{esc(pr["title"])}</text>'
         f'<g class="u" style="animation-delay:.3s">{desc}</g>'
         f'<text class="u" style="animation-delay:.45s" x="34" y="250" font-size="17" font-weight="700" fill="{kick}">{esc(pr["high"])}</text>'
@@ -507,15 +518,15 @@ def project_card(theme, pr):
 
 TIMELINE = [
     ("Residente em IA", "Instituto de Pesquisas Eldorado · TIC em Trilhas para IA (MCTI)",
-     "Machine Learning e dados aplicados; no Challenge 2, o assistente fiscal Sócio Digital.", "ago 2026 – atual"),
+     "Machine Learning, NLP e IA generativa aplicados a problemas reais, em equipe.", "ago 2026 – atual"),
+    ("Arquitetura de soluções", "Sócio Digital · copiloto fiscal com IA",
+     "Camadas desacopladas, ADRs, LGPD e modelagem de ameaças (STRIDE, OWASP LLM).", "nov – dez 2026"),
+    ("Ciência de dados e NLP", "VerificAI · confiabilidade de notícias",
+     "EDA de 42.591 registros, fine-tuning do mDeBERTa-v3, ensemble calibrado e API em Flask.", "set – out 2026"),
     ("Requisitos e modelagem de dados", "IOGURT · Universidade de Brasília",
      "Requisitos, histórias de usuário, MVPs e modelagem do banco em PostgreSQL com Prisma.", "mar 2026 – jul 2026"),
-    ("Professora de inglês", "Freelancer · Brasília",
-     "Aulas de leitura, escrita e gramática, com organização de conteúdo didático.", "fev 2025 – jan 2026"),
     ("Pipeline de dados públicos", "LicitaNow · Universidade de Brasília",
      "Coleta, processamento e dashboards sobre contratos de dispensa de licitação do GDF.", "mar 2024 – set 2024"),
-    ("Monitora de DIAC", "Universidade de Brasília",
-     "Apoio em modelagem 2D e 3D no CATIA e na leitura de desenhos técnicos.", "out 2022 – mar 2023"),
     ("Engenharia de Software", "Universidade de Brasília · bacharelado",
      "Graduação com previsão de conclusão em 2027.", "2022 – 2027"),
 ]
@@ -601,6 +612,106 @@ def languages(theme):
         f'<g font-family="{SANS}">{"".join(cards)}</g>\n</svg>')
 
 
+# ---------- agora ----------
+
+NOW = [
+    ("Residência em Inteligência Artificial", "Instituto de Pesquisas Eldorado", "ago 2026 – atual",
+     ["Programa TIC em Trilhas para IA (MCTI): Machine Learning,", "NLP, IA generativa com RAG e arquitetura de soluções."]),
+    ("Sócio Digital", "Projeto · copiloto fiscal com IA generativa", "nov – dez 2026",
+     ["Arquitetura multiagente com RAG e cálculo tributário", "determinístico, em equipe de cinco pessoas."]),
+]
+
+
+def card_base(t, night, W, H):
+    g2 = "#4d1320" if night else "#fbeeec"
+    border = "#5a2430" if night else "#ecd8d4"
+    return (f'<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t["card"]}"/>'
+            f'<stop offset="1" stop-color="{g2}"/></linearGradient>'
+            f'<radialGradient id="glow" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="{"#a4505f" if night else "#f3d3d6"}" stop-opacity=".7"/>'
+            f'<stop offset="1" stop-color="{"#a4505f" if night else "#f3d3d6"}" stop-opacity="0"/></radialGradient>'
+            f'<clipPath id="c"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="24"/></clipPath></defs>'
+            f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="24" fill="url(#cg)" stroke="{border}" stroke-width="1.5"/>')
+
+
+def now_card(theme):
+    t = THEMES[theme]
+    night = theme == "yozakura"
+    acc = "#f0a7b9" if night else "#b0465c"
+    desc_c = "#ead8d5" if night else "#5a2a33"
+    soft = "#c9a9ab" if night else "#8d5057"
+    sep = "#5a2430" if night else "#ecd8d4"
+    W, H = 1200, 210
+    cols = []
+    for i, (title, org, when, lines) in enumerate(NOW):
+        x = 48 + i * 576
+        desc = "".join(f'<text x="{x}" y="{142 + k*24}" font-size="16" fill="{desc_c}">{esc(l)}</text>' for k, l in enumerate(lines))
+        cols.append(
+            f'<g class="u" style="animation-delay:{i*.18:.2f}s">'
+            f'<circle class="ping" cx="{x+6}" cy="46" r="6" fill="{acc}"/><circle cx="{x+6}" cy="46" r="6" fill="{acc}"/>'
+            f'<text x="{x+22}" y="51" font-size="14" font-weight="700" fill="{acc}">{esc(when)}</text>'
+            f'<text x="{x}" y="90" font-family="{SERIF}" font-size="28" fill="{t["ink"]}">{esc(title)}</text>'
+            f'<text x="{x}" y="116" font-size="16" font-weight="600" fill="{soft}">{esc(org)}</text>{desc}</g>')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img">\n'
+        f'<title>Agora: ' + "; ".join(f"{a}, {b}" for a, b, _w, _l in NOW) + '</title>\n'
+        '<style>.u{animation:up .8s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(12px)}}'
+        '.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}'
+        '@keyframes ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3);opacity:0}}'
+        '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>\n'
+        + card_base(t, night, W, H) +
+        f'<line x1="600" y1="40" x2="600" y2="{H-40}" stroke="{sep}" stroke-width="1.5"/>'
+        f'<g font-family="{SANS}">{"".join(cols)}</g>\n</svg>')
+
+
+# ---------- vamos conversar ----------
+
+CTA_H, CTA_SPLIT, CTA_GAP = 270, 172, 14
+
+
+def cta_buttons():
+    """Os mesmos botões do card do nome, na mesma ordem, centralizados."""
+    total = sum(b[3] for b in BUTTONS) + CTA_GAP * (len(BUTTONS) - 1)
+    x, out = 600 - total / 2, []
+    for label, icon, _x, w in BUTTONS:
+        out.append((label, icon, round(x), w))
+        x += w + CTA_GAP
+    return out
+
+
+def cta(theme, vb=(0, 0, 1200, CTA_H)):
+    t = THEMES[theme]
+    night = theme == "yozakura"
+    soft = "#d3bbb9" if night else "#8d5057"
+    W, H = 1200, CTA_H
+    vx, vy, vw, vh = vb
+    css = (".u{animation:up .9s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(14px)}}"
+           "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
+    buttons = "".join(hero_button(t, night, label, icon, x, w, y=188) for label, icon, x, w in cta_buttons())
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx} {vy} {vw} {vh}" width="{vw}" height="{vh}" role="img">\n'
+        f'<title>Vamos conversar? Engenharia de software, dados e IA.</title>\n<style>{css}</style>\n'
+        + card_base(t, night, W, H) +
+        f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="24" fill="url(#glow)"/>'
+        f'<text class="u" x="600" y="98" text-anchor="middle" font-family="{SERIF}" font-size="54" fill="{t["ink"]}">Vamos conversar?</text>'
+        f'<text class="u" style="animation-delay:.2s" x="600" y="142" text-anchor="middle" font-family="{SANS}" font-size="19" fill="{soft}">'
+        f'Para falar de engenharia de software, dados e inteligência artificial.</text>'
+        f'<g class="u" style="animation-delay:.35s" font-family="{SANS}">{buttons}</g>\n</svg>')
+
+
+def cta_pill(theme, label, primary):
+    night = theme == "yozakura"
+    w = text_w(label + " ↗", 17) + 60
+    if primary:
+        bg, fg, stroke = ("#f0a7b9", "#3a0d14", "#f0a7b9") if night else ("#6a1b26", "#f6f1ea", "#6a1b26")
+    else:
+        bg, fg, stroke = ("#3d0f19", "#f6f1ea", "#6b2a36") if night else ("#fffaf6", "#3a0d14", "#e6cfcb")
+    text = label + (" ↗" if primary else "")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 56" width="{w:.0f}" height="56" role="img">'
+            f'<title>{esc(label)}</title>'
+            f'<rect x="1" y="1" width="{w-2:.0f}" height="54" rx="27" fill="{bg}" stroke="{stroke}" stroke-width="1.5"/>'
+            f'<text x="{w/2:.0f}" y="35" text-anchor="middle" font-family="{SANS}" font-size="17" font-weight="600" fill="{fg}">{esc(text)}</text></svg>')
+
+
 def heading(theme, title):
     t = THEMES[theme]
     tw = text_w(title, 30) * 1.02
@@ -630,8 +741,63 @@ HEADINGS = {"agora": "Agora", "projetos": "Projetos", "habilidades": "Habilidade
             "trajetoria": "Trajetória", "idiomas": "Idiomas"}
 
 
+# ---------- acabamento: degradê "pôr do sol" e fontes embutidas ----------
+# Fundo dos cards no estilo "Pôr do sol" do Readme Card Studio (degradê diagonal + duas luzes
+# suaves em cantos opostos), com as cores da paleta sakura.
+SUNSET = {
+    "hanami": dict(bg="#fbeee9", bg2="#fffaf7", p="#f0a7b9", q="#b0465c", op=.24),
+    "yozakura": dict(bg="#3d1019", bg2="#1c070c", p="#f0a7b9", q="#d9577b", op=.22),
+}
+FONTS = Path(__file__).resolve().parent / "fonts"
+FACES = [("Bricolage Grotesque", "BricolageGrotesque-700.ttf", "100 900"),
+         ("Inter", "Inter-400.ttf", "100 449"), ("Inter", "Inter-500.ttf", "450 599"),
+         ("Inter", "Inter-700.ttf", "600 900")]
+
+
+def sunsetize(svg, theme):
+    s = SUNSET[theme]
+    defs = (f'<linearGradient id="cg" x1=".15" y1=".15" x2=".85" y2=".85"><stop stop-color="{s["bg"]}"/>'
+            f'<stop offset="1" stop-color="{s["bg2"]}"/></linearGradient>'
+            f'<radialGradient id="sp" cx="0" cy="0" r=".8"><stop stop-color="{s["p"]}"/><stop offset="1" stop-color="{s["p"]}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="sq" cx="1" cy="1" r=".8"><stop stop-color="{s["q"]}"/><stop offset="1" stop-color="{s["q"]}" stop-opacity="0"/></radialGradient>')
+    svg = re.sub(r'<linearGradient id="cg".*?</linearGradient>', "", svg)
+    if 'url(#cg)' not in svg:
+        return svg
+    svg = svg.replace("<defs>", "<defs>" + defs, 1) if "<defs>" in svg else re.sub(r"(<svg[^>]*>)", r"\1<defs>" + defs + "</defs>", svg, count=1)
+
+    def layer(m):
+        attrs = re.sub(r'\s(stroke|stroke-width)="[^"]*"', "", m.group(1) + m.group(2))
+        stroke = re.search(r'\sstroke="([^"]*)"', m.group(0))
+        edge = f'<rect{attrs} fill="none" stroke="{stroke.group(1)}" stroke-width="1.5"/>' if stroke else ""
+        return (f'<rect{attrs} fill="url(#cg)"/><rect{attrs} fill="url(#sq)" opacity="{s["op"]}"/>'
+                f'<rect{attrs} fill="url(#sp)" opacity="{s["op"]}"/>{edge}')
+    return re.sub(r'<rect((?:\s[^>]*?)?)\sfill="url\(#cg\)"([^>]*?)/>', layer, svg)
+
+
+def embed_fonts(svg):
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    text = "".join(sorted(set(re.sub(r"<[^>]+>", " ", svg)))) + "0123456789 "
+    rules = []
+    for fam, fname, weight in FACES:
+        if fam not in svg or (fname == "Inter-500.ttf" and 'font-weight="500"' not in svg):
+            continue
+        font = TTFont(FONTS / fname)
+        sub = subset.Subsetter(subset.Options(layout_features=["kern", "liga"], hinting=False))
+        sub.populate(text=text)
+        sub.subset(font)
+        font.flavor = "woff"
+        buf = io.BytesIO()
+        font.save(buf)
+        data = base64.b64encode(buf.getvalue()).decode()
+        rules.append(f"@font-face{{font-family:'{fam}';font-weight:{weight};src:url(data:font/woff;base64,{data}) format('woff')}}")
+    return re.sub(r"(<svg[^>]*>)", r"\1<style>" + "".join(rules).replace("\\", "\\\\") + "</style>", svg, count=1)
+
+
 def write(name, svg):
     OUT.mkdir(parents=True, exist_ok=True)
+    theme = "yozakura" if "yozakura" in name else "hanami"
+    svg = embed_fonts(sunsetize(svg, theme))
     (OUT / name).write_text(svg, encoding="utf-8")
     print("  ", name)
 
@@ -655,11 +821,22 @@ def main():
         write(f"habilidades-{th}.svg", skills(th))
         write(f"trajetoria-{th}.svg", timeline(th))
         write(f"idiomas-{th}.svg", languages(th))
+        write(f"agora-{th}.svg", now_card(th))
+        write(f"conversar-topo-{th}.svg", cta(th, (0, 0, 1200, CTA_SPLIT)))
+        bts = cta_buttons()
+        ccuts = [0] + [round(x + w + CTA_GAP / 2) for _l, _i, x, w in bts[:-1]] + [1200]
+        cnames = [{"mail": "email", "in": "linkedin", "pdf": "curriculo"}[b[1]] for b in bts]
+        # o último botão fica numa fatia própria e o resto do card vira a fatia "fim"
+        last_end = bts[-1][2] + bts[-1][3] + CTA_GAP // 2
+        ccuts = ccuts[:-1] + [last_end, 1200]
+        for n, a, b in zip(cnames + ["fim"], ccuts, ccuts[1:]):
+            write(f"conversar-{n}-{th}.svg", cta(th, (a, CTA_SPLIT, b - a, CTA_H - CTA_SPLIT)))
         for pr in PROJECTS:
             write(f"projeto-{pr['slug']}-{th}.svg", project_card(th, pr))
         write(f"hero-topo-{th}.svg", hero(th, (0, 0, 1200, SPLIT)))
         cuts = [0] + [b[2] + b[3] + 7 for b in BUTTONS] + [1200]
-        names = ["email", "linkedin", "fim"]
+        names = [b[1] if b[1] != "in" else "linkedin" for b in BUTTONS]
+        names = [{"mail": "email", "linkedin": "linkedin", "pdf": "curriculo"}[n] for n in names] + ["fim"]
         for n, a, b in zip(names, cuts, cuts[1:]):
             write(f"hero-{n}-{th}.svg", hero(th, (a, SPLIT, b - a, HERO_H - SPLIT)))
         for key, title in HEADINGS.items():
