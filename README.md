@@ -15,9 +15,9 @@
   <img src="assets/titulo-agora-hanami.svg" width="100%" alt="Agora">
 </picture>
 
-- 🤖 **Residência em Inteligência Artificial — Instituto Eldorado** · ago 2026 – hoje<br>
+- **Residência em Inteligência Artificial — Instituto Eldorado** · ago 2026 – hoje<br>
   Programa TIC em Trilhas para IA (MCTI): análise exploratória, preparação de dados, modelos preditivos e avaliação com métricas.
-- 🧾 **Sócio Digital — Challenge 2 da residência**<br>
+- **Sócio Digital — Projeto<br>
   Assistente fiscal para MEIs e pequenos negócios, com recuperação de normas (RAG), respostas citadas e tarefas.
 
 <picture>
@@ -52,6 +52,14 @@
   <img src="assets/trajetoria-hanami.svg" width="100%" alt="Trajetória: residente em IA no Instituto Eldorado (ago 2026 – atual); requisitos e modelagem de dados no IOGURT (mar – jul 2026); professora de inglês freelancer (fev 2025 – jan 2026); pipeline de dados públicos no LicitaNow (mar – set 2024); monitora de DIAC na UnB (out 2022 – mar 2023); bacharelado em Engenharia de Software na UnB (2022 – 2027).">
 </picture>
 
-<sub>Idiomas: inglês avançado · espanhol intermediário · alemão básico</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/titulo-idiomas-yozakura.svg">
+  <img src="assets/titulo-idiomas-hanami.svg" width="100%" alt="Idiomas">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/idiomas-yozakura.svg">
+  <img src="assets/idiomas-hanami.svg" width="100%" alt="Idiomas: inglês avançado, espanhol intermediário, alemão básico">
+</picture>
 
 <p align="right"><sub>🌸 troque o tema do GitHub entre claro e escuro para ver o hanami virar yozakura</sub></p>

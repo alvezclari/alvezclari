@@ -387,33 +387,38 @@ def text_w(s, size=15):
     return sum(.56 if c not in "il.ItfjrJ() " else .3 for c in s) * size
 
 
+PILL_TONES = {
+    "hanami": ["#fbefec", "#f7e1e2", "#f1d3d7", "#ebc6cc", "#e4b8c0"],
+    "yozakura": ["#4f1624", "#5d1c2c", "#6b2434", "#792c3d", "#873546"],
+}
+
+
 def skills(theme):
     t = THEMES[theme]
+    tones = PILL_TONES[theme]
     x_lab, x0, right, row_h = 48, 250, 1152, 52
     rows, y = [], 40
-    for cat, items in SKILLS:
+    for ci, (cat, items) in enumerate(SKILLS):
         x, line = x0, []
         for it in items:
-            w = text_w(it) + 54
+            w = text_w(it) + 40
             if x + w > right:
-                rows.append((cat, line, y)); cat, line, y = "", [], y + row_h; x = x0
+                rows.append((cat, line, y, ci)); cat, line, y = "", [], y + row_h; x = x0
             line.append((it, x, w)); x += w + 10
-        rows.append((cat, line, y)); y += row_h + 10
+        rows.append((cat, line, y, ci)); y += row_h + 10
     height = y + 22
-    body = []
-    k = 0
-    for cat, line, ry in rows:
+    body, k = [], 0
+    for cat, line, ry, ci in rows:
         if cat:
-            body.append(f'<text x="{x_lab}" y="{ry+27}" font-family="{SERIF}" font-size="21" fill="{t["ink"]}">{esc(cat)}</text>')
+            body.append(f'<rect x="{x_lab-2}" y="{ry+12}" width="12" height="12" rx="6" fill="{tones[ci]}" stroke="{t["line"]}"/>'
+                        f'<text x="{x_lab+20}" y="{ry+27}" font-family="{SERIF}" font-size="21" fill="{t["ink"]}">{esc(cat)}</text>')
         for it, x, w in line:
             k += 1
             body.append(f'<g class="pop" style="animation-delay:{.2 + k*.06:.2f}s">'
-                        f'<rect x="{x}" y="{ry}" width="{w:.0f}" height="40" rx="20" fill="{t["pill"]}" stroke="{t["line"]}"/>'
-                        f'<use href="#f" transform="translate({x+22} {ry+20}) scale(.62)"/>'
-                        f'<text x="{x+38}" y="{ry+26}" font-size="15" fill="{t["ink"]}">{esc(it)}</text></g>')
+                        f'<rect x="{x}" y="{ry}" width="{w:.0f}" height="40" rx="20" fill="{tones[ci]}" stroke="{t["line"]}"/>'
+                        f'<text x="{x + w/2:.0f}" y="{ry+26}" text-anchor="middle" font-size="15" fill="{t["ink"]}">{esc(it)}</text></g>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" width="1200" height="{height}" role="img">
 <title>Habilidades: {esc("; ".join(c + ": " + ", ".join(i) for c, i in SKILLS))}</title>
-<defs>{flower_defs(t)}</defs>
 <style>.pop{{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}}
 @keyframes pop{{from{{opacity:0;transform:scale(.6)}}}}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
 <rect width="1200" height="{height}" rx="24" fill="{t["card"]}" stroke="{t["line"]}"/>
@@ -555,6 +560,47 @@ def timeline(theme):
         f'<g font-family="{SANS}">{"".join(items)}</g>\n</svg>')
 
 
+# ---------- idiomas ----------
+
+LANGS = [("Inglês", "Avançado", 3, "Professora de inglês em 2025–2026"),
+         ("Espanhol", "Intermediário", 2, ""),
+         ("Alemão", "Básico", 1, "")]
+
+
+def languages(theme):
+    t = THEMES[theme]
+    night = theme == "yozakura"
+    acc = "#f0a7b9" if night else "#b0465c"
+    soft = "#c9a9ab" if night else "#8d5057"
+    track = "#5a2430" if night else "#efdcda"
+    border = "#5a2430" if night else "#ecd8d4"
+    g2 = "#4d1320" if night else "#fbeeec"
+    W, H, gap = 384, 150, 24
+    cards = []
+    for i, (name, level, n, note) in enumerate(LANGS):
+        x = i * (W + gap) + 1
+        segs = "".join(
+            f'<rect class="seg" x="{x+32+k*112}" y="112" width="100" height="8" rx="4" '
+            f'fill="{acc if k < n else track}" style="animation-delay:{.5+i*.15+k*.12:.2f}s"/>'
+            for k in range(3))
+        cards.append(
+            f'<g class="u" style="animation-delay:{i*.15:.2f}s">'
+            f'<rect x="{x}" y="1" width="{W-2}" height="{H-2}" rx="22" fill="url(#cg)" stroke="{border}" stroke-width="1.5"/>'
+            f'<text x="{x+32}" y="62" font-family="{SERIF}" font-size="32" fill="{t["ink"]}">{esc(name)}</text>'
+            f'<text x="{x+W-32}" y="60" text-anchor="end" font-size="16" font-weight="700" fill="{acc}">{esc(level)}</text>'
+            f'<text x="{x+32}" y="94" font-size="15" fill="{soft}">{esc(note)}</text>{segs}</g>')
+    total = 3 * W + 2 * gap
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total} {H}" width="{total}" height="{H}" role="img">\n'
+        f'<title>Idiomas: ' + "; ".join(f"{a}, {b}" for a, b, _n, _d in LANGS) + '</title>\n'
+        f'<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t["card"]}"/>'
+        f'<stop offset="1" stop-color="{g2}"/></linearGradient></defs>\n'
+        '<style>.u{animation:up .8s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(12px)}}'
+        '.seg{transform-box:fill-box;transform-origin:left;animation:grow .6s ease-out both}@keyframes grow{from{transform:scaleX(0)}}'
+        '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>\n'
+        f'<g font-family="{SANS}">{"".join(cards)}</g>\n</svg>')
+
+
 def heading(theme, title):
     t = THEMES[theme]
     tw = text_w(title, 30) * 1.02
@@ -581,7 +627,7 @@ def pill(theme, label):
 
 
 HEADINGS = {"agora": "Agora", "projetos": "Projetos", "habilidades": "Habilidades",
-            "trajetoria": "Trajetória"}
+            "trajetoria": "Trajetória", "idiomas": "Idiomas"}
 
 
 def write(name, svg):
@@ -608,6 +654,7 @@ def main():
     for th in THEMES:
         write(f"habilidades-{th}.svg", skills(th))
         write(f"trajetoria-{th}.svg", timeline(th))
+        write(f"idiomas-{th}.svg", languages(th))
         for pr in PROJECTS:
             write(f"projeto-{pr['slug']}-{th}.svg", project_card(th, pr))
         write(f"hero-topo-{th}.svg", hero(th, (0, 0, 1200, SPLIT)))
