@@ -418,32 +418,16 @@ PILL_TONES = {
 def skills(theme):
     t = THEMES[theme]
     tones = PILL_TONES[theme]
-    x_lab, x0, right, row_h, gap = 48, 310, 1152, 52, 10
-    avail = right - x0
+    x_lab, x0, right, row_h = 48, 316, 1152, 52
     rows, y = [], 40
     for ci, (cat, items) in enumerate(SKILLS):
-        ws = [text_w(it) + 40 for it in items]
-        total = sum(ws) + gap * (len(ws) - 1)
-        n = max(1, -(-int(total) // avail))
-        # divide os itens em n linhas de largura parecida, sem passar da borda
-        while True:
-            target, lines, cur, cw = total / n, [], [], 0
-            for it, w in zip(items, ws):
-                if cur and (cw + gap + w > avail or (cw + w / 2 > target and len(lines) < n - 1)):
-                    lines.append(cur); cur, cw = [], 0
-                cw += (gap if cur else 0) + w; cur.append((it, w))
-            lines.append(cur)
-            if all(sum(w for _i, w in l) + gap * (len(l) - 1) <= avail for l in lines):
-                break
-            n += 1
-        for li, l in enumerate(lines):
-            nat = sum(w for _i, w in l) + gap * (len(l) - 1)
-            extra = (avail - nat) / len(l)  # estica as pílulas até preencher a linha
-            x, line = x0, []
-            for it, w in l:
-                line.append((it, x, w + extra)); x += w + extra + gap
-            rows.append((cat if li == 0 else "", line, y, ci)); y += row_h
-        y += 10
+        x, line = x0, []
+        for it in items:
+            w = text_w(it) + 40
+            if x + w > right:
+                rows.append((cat, line, y, ci)); cat, line, y = "", [], y + row_h; x = x0
+            line.append((it, x, w)); x += w + 10
+        rows.append((cat, line, y, ci)); y += row_h + 10
     height = y + 22
     body, k = [], 0
     for cat, line, ry, ci in rows:
