@@ -153,7 +153,7 @@ def petals_rain(rnd, colors, n=14, w=1200, h=400, x0=300, size=(.35, .6), alpha=
 
 SHOW_CV = True  # mude para True quando o currículo em PDF estiver no repositório
 BUTTONS = [  # (rótulo, ícone, x, largura) — x/largura definem também o recorte de cada link
-    ("E-mail", "mail", 64, 132), ("LinkedIn", "in", 210, 146)] + ([("Currículo", "pdf", 370, 156)] if SHOW_CV else [])
+    ("E-mail", "mail", 64, 132), ("LinkedIn", "in", 210, 146)] + ([("Currículo", "pdf", 370, 156)] if SHOW_CV else []) + [("Portfólio", "web", 540 if SHOW_CV else 370, 160)]
 HERO_H, SPLIT = 400, 284
 
 
@@ -169,8 +169,9 @@ def hero_button(t, night, label, icon, x, w, y=300):
     elif icon == "pdf":
         ic = (f'<path d="M{cx-7} {cy-9}H{cx+3}L{cx+8} {cy-4}V{cy+9}H{cx-7}Z" fill="none" stroke="{fg}" stroke-width="1.8" stroke-linejoin="round"/>'
               f'<path d="M{cx+3} {cy-9}V{cy-4}H{cx+8}M{cx-3} {cy+1}H{cx+4}M{cx-3} {cy+5}H{cx+4}" fill="none" stroke="{fg}" stroke-width="1.5"/>')
-    else:
-        ic = f'<use href="#f" transform="translate({cx} {cy}) scale(.5)"/>'
+    else:  # globo, para o portfólio
+        ic = (f'<circle cx="{cx}" cy="{cy}" r="9" fill="none" stroke="{fg}" stroke-width="1.8"/>'
+              f'<path d="M{cx-9} {cy}H{cx+9}M{cx} {cy-9}C{cx-5} {cy-4} {cx-5} {cy+4} {cx} {cy+9}M{cx} {cy-9}C{cx+5} {cy-4} {cx+5} {cy+4} {cx} {cy+9}" fill="none" stroke="{fg}" stroke-width="1.5"/>')
     return (f'<rect x="{x}" y="{y}" width="{w}" height="46" rx="23" fill="{bg}"/>{ic}'
             f'<text x="{x+46}" y="{y+29}" font-size="16" font-weight="600" fill="{fg}">{label} ↗</text>')
 
@@ -227,7 +228,7 @@ def hero(theme, vb=(0, 0, 1200, HERO_H)):
     buttons = "".join(hero_button(t, night, *b) for b in BUTTONS)
     vx, vy, vw, vh = vb
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx} {vy} {vw} {vh}" width="{vw}" height="{vh}" role="img">
-<title>Maria Clara Alves — Engenharia de Software, IA e dados</title>
+<title>Clara Alves — Engenharia de Software, IA e dados</title>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>
 <linearGradient id="bark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["bark0"]}"/><stop offset="1" stop-color="{t["bark1"]}"/></linearGradient>
@@ -242,7 +243,7 @@ def hero(theme, vb=(0, 0, 1200, HERO_H)):
 {rain}
 <g font-family="{SANS}">
 <text x="64" y="112" font-size="18" fill="{text_role}">Engenharia de Software &amp; Inteligência Artificial</text>
-<text x="62" y="184" font-family="{SERIF}" font-size="66" fill="{t["ink"]}">Maria Clara Alves</text>
+<text x="62" y="184" font-family="{SERIF}" font-size="66" letter-spacing="1.5" fill="{t["ink"]}">CLARA ALVES</text>
 <text x="64" y="228" font-size="19" fill="{t["soft"]}">Machine Learning, NLP, IA generativa com RAG e arquitetura</text>
 <text x="64" y="256" font-size="19" fill="{t["soft"]}">de soluções · residente em IA no Instituto Eldorado · UnB</text>
 {buttons}
@@ -382,15 +383,25 @@ def florada(theme, total, weeks, sample):
 
 SKILLS = [
     ("Linguagens", ["Python", "C++", "C", "JavaScript", "SQL"]),
-    ("IA generativa", ["RAG", "Sistemas multiagente", "Qdrant", "Busca híbrida", "Guardrails"]),
-    ("ML e NLP", ["scikit-learn", "PyTorch", "Hugging Face", "Fine-tuning", "Ensembles e calibração"]),
-    ("Dados e MLOps", ["pandas", "NumPy", "EDA", "Pipelines e ETL", "MLflow", "Git LFS", "Web scraping"]),
-    ("Arquitetura", ["Camadas desacopladas", "Contratos de serviço", "Diagramas", "ADRs"]),
-    ("Segurança", ["LGPD", "Privacy by design", "STRIDE", "OWASP Top 10 for LLM"]),
-    ("Web e APIs", ["FastAPI", "Flask", "REST e OpenAPI", "React", "Streamlit", "Docker"]),
-    ("Banco de dados", ["PostgreSQL", "MySQL", "Prisma ORM", "Modelagem de dados", "Data Warehouse"]),
-    ("Engenharia", ["Scrum", "Requisitos e MVPs", "pytest", "Git e GitHub", "Algoritmos e grafos"]),
-    ("Ferramentas", ["Excel e Sheets", "CATIA", "Hardware", "Eletrônica"]),
+    ("IA generativa", ["RAG", "Sistemas multiagente", "Bancos vetoriais (Qdrant)", "Busca híbrida", "Guardrails e prevenção de alucinações",
+                       "API do Claude (Anthropic)", "Saídas estruturadas em JSON", "Proteção contra prompt injection"]),
+    ("ML e NLP", ["scikit-learn", "PyTorch", "Hugging Face Transformers", "Fine-tuning de Transformers", "Ensembles",
+                  "Calibração de probabilidades", "Explicabilidade de modelos"]),
+    ("Ciência de dados", ["pandas", "NumPy", "Matplotlib", "EDA", "Limpeza e preparação de dados", "Prevenção de vazamento de dados",
+                          "Avaliação de modelos (F1, ROC AUC, log loss)"]),
+    ("Dados e MLOps", ["Pipelines de dados", "Fundamentos de ETL", "Web scraping", "MLflow", "Git LFS", "Data Warehouse e organização de dados"]),
+    ("Métodos quantitativos", ["Decisão multicritério (AHP, CRITIC, entropia de Shannon)", "Análise de sensibilidade (Spearman)", "Busca em grade"]),
+    ("Arquitetura", ["Arquitetura em camadas", "Desacoplamento de serviços", "Contratos de serviço",
+                     "Diagramas de componentes, sequência e fluxo de dados", "ADRs"]),
+    ("Segurança", ["LGPD", "Privacidade desde a concepção", "Modelagem de ameaças (STRIDE)", "OWASP Top 10 for LLM Applications"]),
+    ("Web e APIs", ["FastAPI", "Flask", "APIs REST", "OpenAPI", "React", "Streamlit", "HTML/CSS", "Docker"]),
+    ("Banco de dados", ["SQL", "MySQL", "PostgreSQL", "Prisma ORM", "Modelagem de dados"]),
+    ("Algoritmos", ["Análise de complexidade", "Grafos", "Teoria dos números", "Ordenação e busca", "Otimização de soluções",
+                    "Programação competitiva em C++"]),
+    ("Engenharia", ["Scrum", "Requisitos e histórias de usuário", "Planejamento em MVPs", "Testes automatizados (pytest)",
+                    "Automação com Playwright", "Documentação técnica", "Git e GitHub"]),
+    ("Ferramentas", ["Excel e Google Sheets (intermediário)", "Tabelas dinâmicas", "PROCV", "Gráficos"]),
+    ("Infra física", ["Noções de hardware (componentes e montagem)", "Fundamentos de eletrônica (circuitos e esquemas)"]),
 ]
 
 
@@ -407,16 +418,32 @@ PILL_TONES = {
 def skills(theme):
     t = THEMES[theme]
     tones = PILL_TONES[theme]
-    x_lab, x0, right, row_h = 48, 250, 1152, 52
+    x_lab, x0, right, row_h, gap = 48, 310, 1152, 52, 10
+    avail = right - x0
     rows, y = [], 40
     for ci, (cat, items) in enumerate(SKILLS):
-        x, line = x0, []
-        for it in items:
-            w = text_w(it) + 40
-            if x + w > right:
-                rows.append((cat, line, y, ci)); cat, line, y = "", [], y + row_h; x = x0
-            line.append((it, x, w)); x += w + 10
-        rows.append((cat, line, y, ci)); y += row_h + 10
+        ws = [text_w(it) + 40 for it in items]
+        total = sum(ws) + gap * (len(ws) - 1)
+        n = max(1, -(-int(total) // avail))
+        # divide os itens em n linhas de largura parecida, sem passar da borda
+        while True:
+            target, lines, cur, cw = total / n, [], [], 0
+            for it, w in zip(items, ws):
+                if cur and (cw + gap + w > avail or (cw + w / 2 > target and len(lines) < n - 1)):
+                    lines.append(cur); cur, cw = [], 0
+                cw += (gap if cur else 0) + w; cur.append((it, w))
+            lines.append(cur)
+            if all(sum(w for _i, w in l) + gap * (len(l) - 1) <= avail for l in lines):
+                break
+            n += 1
+        for li, l in enumerate(lines):
+            nat = sum(w for _i, w in l) + gap * (len(l) - 1)
+            extra = (avail - nat) / len(l)  # estica as pílulas até preencher a linha
+            x, line = x0, []
+            for it, w in l:
+                line.append((it, x, w + extra)); x += w + extra + gap
+            rows.append((cat if li == 0 else "", line, y, ci)); y += row_h
+        y += 10
     height = y + 22
     body, k = [], 0
     for cat, line, ry, ci in rows:
@@ -440,6 +467,10 @@ def skills(theme):
 # ---------- cards de projeto ----------
 
 PROJECTS = [
+    dict(slug="caderninho", kicker="Projeto pessoal · dez 2026", title="Caderninho de Receitas", button="Site", wide=True,
+         url="https://caderninho-de-receitas.vercel.app/",
+         desc="Acervo digital com 169 sobremesas das fichas Receitas da Cláudia, com busca, filtros e PDF de cada receita. Um agente em Python padroniza os ingredientes e calcula o Índice Estimado de Facilidade de Compra (0 a 100), usado numa roleta de receitas.",
+         high="169 receitas · índice de 0 a 100 · 89 testes com pytest", stack="HTML · CSS · JavaScript · Python · API do Claude · Playwright · Vercel"),
     dict(slug="sociodigital", kicker="Projeto · nov – dez 2026", title="Sócio Digital", button="Repositório",
          url="https://github.com/SocioDigital-Official/RES-IA-Challenge-2",
          desc="Copiloto fiscal com IA generativa para MEIs: responde com base na legislação via RAG, cita a norma e gera tarefas.",
@@ -474,16 +505,17 @@ def wrap(text, size, maxw):
 def project_card(theme, pr):
     t = THEMES[theme]
     night = theme == "yozakura"
-    W, H = 600, 320
+    W, H = (1200, 320) if pr.get("wide") else (600, 320)
+    dmax = 1060 if pr.get("wide") else 430
     kick = "#f0a7b9" if night else "#b0465c"
     desc_c = "#ead8d5" if night else "#5a2a33"
     stack_c = "#c9a9ab" if night else "#8d5057"
     border = "#5a2430" if night else "#ecd8d4"
     bw = text_w(pr["button"] + " ↗", 16) + 40
     desc = "".join(f'<text x="34" y="{150 + i*27}" font-size="17" fill="{desc_c}">{esc(l)}</text>'
-                   for i, l in enumerate(wrap(pr["desc"], 17, 430)))
+                   for i, l in enumerate(wrap(pr["desc"], 17, dmax)))
     pcol = ("#f7c3cf", "#fde4ea", "#f0a7b9") if night else ("#f0a7b9", "#e98aa3", "#f7c3cf")
-    css, rain = petals_rain(random.Random(pr["slug"]), pcol, n=5, w=600, h=320, x0=120, size=(.8, 1.1), alpha=.5)
+    css, rain = petals_rain(random.Random(pr["slug"]), pcol, n=8 if pr.get("wide") else 5, w=W, h=320, x0=W // 5, size=(.8, 1.1), alpha=.5)
     css += (".u{animation:up .8s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(12px)}}"
             ".btn{animation:up .8s cubic-bezier(.2,.8,.2,1) .1s both,pulse 3.4s ease-in-out 1.6s infinite}"
             "@keyframes pulse{50%{opacity:.8}}"
@@ -509,7 +541,7 @@ def project_card(theme, pr):
         f'<text class="u" style="animation-delay:.15s" x="33" y="110" font-family="{SERIF}" font-size="40" fill="{t["ink"]}">{esc(pr["title"])}</text>'
         f'<g class="u" style="animation-delay:.3s">{desc}</g>'
         f'<text class="u" style="animation-delay:.45s" x="34" y="250" font-size="17" font-weight="700" fill="{kick}">{esc(pr["high"])}</text>'
-        f'<line class="hl" x1="34" y1="264" x2="{34 + min(420, text_w(pr["high"], 17)*1.05):.0f}" y2="264" stroke="{kick}" stroke-opacity=".45" stroke-width="1.5"/>'
+        f'<line class="hl" x1="34" y1="264" x2="{34 + min(dmax - 10, text_w(pr["high"], 17)*1.05):.0f}" y2="264" stroke="{kick}" stroke-opacity=".45" stroke-width="1.5"/>'
         f'<text class="u" style="animation-delay:.6s" x="34" y="290" font-size="15" fill="{stack_c}">{esc(pr["stack"])}</text>'
         f'</g>\n</svg>')
 
@@ -517,6 +549,8 @@ def project_card(theme, pr):
 # ---------- trajetória ----------
 
 TIMELINE = [
+    ("Agentes de IA e produto de dados", "Caderninho de Receitas · projeto pessoal",
+     "Site acessível, agente em Python com revisão humana, API do Claude e índice com CRITIC e entropia.", "dez 2026"),
     ("Residente em IA", "Instituto de Pesquisas Eldorado · TIC em Trilhas para IA (MCTI)",
      "Machine Learning, NLP e IA generativa aplicados a problemas reais, em equipe.", "ago 2026 – atual"),
     ("Arquitetura de soluções", "Sócio Digital · copiloto fiscal com IA",
@@ -616,9 +650,11 @@ def languages(theme):
 
 NOW = [
     ("Residência em Inteligência Artificial", "Instituto de Pesquisas Eldorado", "ago 2026 – atual",
-     ["Programa TIC em Trilhas para IA (MCTI): Machine Learning,", "NLP, IA generativa com RAG e arquitetura de soluções."]),
+     "Programa TIC em Trilhas para IA (MCTI): Machine Learning, NLP, IA generativa com RAG e arquitetura de soluções."),
+    ("Caderninho de Receitas", "Projeto pessoal · acervo com agente de IA", "dez 2026",
+     "Site com 169 sobremesas e um agente em Python que calcula o quanto cada receita é fácil de comprar."),
     ("Sócio Digital", "Projeto · copiloto fiscal com IA generativa", "nov – dez 2026",
-     ["Arquitetura multiagente com RAG e cálculo tributário", "determinístico, em equipe de cinco pessoas."]),
+     "Arquitetura multiagente com RAG e cálculo tributário determinístico, em equipe de cinco pessoas."),
 ]
 
 
@@ -640,17 +676,28 @@ def now_card(theme):
     desc_c = "#ead8d5" if night else "#5a2a33"
     soft = "#c9a9ab" if night else "#8d5057"
     sep = "#5a2430" if night else "#ecd8d4"
-    W, H = 1200, 210
-    cols = []
-    for i, (title, org, when, lines) in enumerate(NOW):
-        x = 48 + i * 576
-        desc = "".join(f'<text x="{x}" y="{142 + k*24}" font-size="16" fill="{desc_c}">{esc(l)}</text>' for k, l in enumerate(lines))
-        cols.append(
-            f'<g class="u" style="animation-delay:{i*.18:.2f}s">'
-            f'<circle class="ping" cx="{x+6}" cy="46" r="6" fill="{acc}"/><circle cx="{x+6}" cy="46" r="6" fill="{acc}"/>'
-            f'<text x="{x+22}" y="51" font-size="14" font-weight="700" fill="{acc}">{esc(when)}</text>'
-            f'<text x="{x}" y="90" font-family="{SERIF}" font-size="28" fill="{t["ink"]}">{esc(title)}</text>'
-            f'<text x="{x}" y="116" font-size="16" font-weight="600" fill="{soft}">{esc(org)}</text>{desc}</g>')
+    W, n, pad = 1200, len(NOW), 44
+    colw = (W - 2 * pad) / n
+    tw = colw - 40
+    blocks, hmax = [], 0
+    for i, (title, org, when, desc) in enumerate(NOW):
+        x = pad + i * colw + (0 if i == 0 else 20)
+        tl = wrap(title, 26, tw)
+        y = 86
+        parts = [f'<circle class="ping" cx="{x+6:.0f}" cy="46" r="6" fill="{acc}"/><circle cx="{x+6:.0f}" cy="46" r="6" fill="{acc}"/>'
+                 f'<text x="{x+22:.0f}" y="51" font-size="14" font-weight="700" fill="{acc}">{esc(when)}</text>']
+        for l in tl:
+            parts.append(f'<text x="{x:.0f}" y="{y}" font-family="{SERIF}" font-size="26" fill="{t["ink"]}">{esc(l)}</text>'); y += 30
+        y += 2
+        for l in wrap(org, 15, tw):
+            parts.append(f'<text x="{x:.0f}" y="{y}" font-size="15" font-weight="600" fill="{soft}">{esc(l)}</text>'); y += 21
+        y += 8
+        for l in wrap(desc, 15.5, tw):
+            parts.append(f'<text x="{x:.0f}" y="{y}" font-size="15.5" fill="{desc_c}">{esc(l)}</text>'); y += 23
+        hmax = max(hmax, y)
+        blocks.append(f'<g class="u" style="animation-delay:{i*.18:.2f}s">{"".join(parts)}</g>')
+    H = hmax + 18
+    seps = "".join(f'<line x1="{pad + k*colw:.0f}" y1="36" x2="{pad + k*colw:.0f}" y2="{H-32}" stroke="{sep}" stroke-width="1.5"/>' for k in range(1, n))
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img">\n'
         f'<title>Agora: ' + "; ".join(f"{a}, {b}" for a, b, _w, _l in NOW) + '</title>\n'
@@ -658,9 +705,8 @@ def now_card(theme):
         '.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}'
         '@keyframes ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3);opacity:0}}'
         '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>\n'
-        + card_base(t, night, W, H) +
-        f'<line x1="600" y1="40" x2="600" y2="{H-40}" stroke="{sep}" stroke-width="1.5"/>'
-        f'<g font-family="{SANS}">{"".join(cols)}</g>\n</svg>')
+        + card_base(t, night, W, H) + seps +
+        f'<g font-family="{SANS}">{"".join(blocks)}</g>\n</svg>')
 
 
 # ---------- vamos conversar ----------
@@ -690,6 +736,7 @@ def cta(theme, vb=(0, 0, 1200, CTA_H)):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx} {vy} {vw} {vh}" width="{vw}" height="{vh}" role="img">\n'
         f'<title>Vamos conversar? Engenharia de software, dados e IA.</title>\n<style>{css}</style>\n'
+        f'<defs>{flower_defs(t)}</defs>'
         + card_base(t, night, W, H) +
         f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="24" fill="url(#glow)"/>'
         f'<text class="u" x="600" y="98" text-anchor="middle" font-family="{SERIF}" font-size="54" fill="{t["ink"]}">Vamos conversar?</text>'
@@ -825,7 +872,7 @@ def main():
         write(f"conversar-topo-{th}.svg", cta(th, (0, 0, 1200, CTA_SPLIT)))
         bts = cta_buttons()
         ccuts = [0] + [round(x + w + CTA_GAP / 2) for _l, _i, x, w in bts[:-1]] + [1200]
-        cnames = [{"mail": "email", "in": "linkedin", "pdf": "curriculo"}[b[1]] for b in bts]
+        cnames = [{"mail": "email", "in": "linkedin", "pdf": "curriculo", "web": "portfolio"}[b[1]] for b in bts]
         # o último botão fica numa fatia própria e o resto do card vira a fatia "fim"
         last_end = bts[-1][2] + bts[-1][3] + CTA_GAP // 2
         ccuts = ccuts[:-1] + [last_end, 1200]
@@ -836,7 +883,7 @@ def main():
         write(f"hero-topo-{th}.svg", hero(th, (0, 0, 1200, SPLIT)))
         cuts = [0] + [b[2] + b[3] + 7 for b in BUTTONS] + [1200]
         names = [b[1] if b[1] != "in" else "linkedin" for b in BUTTONS]
-        names = [{"mail": "email", "linkedin": "linkedin", "pdf": "curriculo"}[n] for n in names] + ["fim"]
+        names = [{"mail": "email", "linkedin": "linkedin", "pdf": "curriculo", "web": "portfolio"}[n] for n in names] + ["fim"]
         for n, a, b in zip(names, cuts, cuts[1:]):
             write(f"hero-{n}-{th}.svg", hero(th, (a, SPLIT, b - a, HERO_H - SPLIT)))
         for key, title in HEADINGS.items():
