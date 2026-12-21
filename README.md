@@ -12,7 +12,7 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/agora-yozakura.svg"><source media="(prefers-color-scheme: light)" srcset="assets/agora-hanami.svg"><img src="assets/agora-hanami.svg" width="100%" alt="Agora: Residência em Inteligência Artificial no Instituto Eldorado (ago 2026 – atual), o projeto pessoal Caderninho de Receitas (dez 2026) e o projeto Sócio Digital, copiloto fiscal com IA generativa (nov – dez 2026).">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/agora-yozakura.svg"><source media="(prefers-color-scheme: light)" srcset="assets/agora-hanami.svg"><img src="assets/agora-hanami.svg" width="100%" alt="Agora: Residência em Inteligência Artificial no Instituto de Pesquisas Eldorado (ago 2026 – atual).">
 </picture>
 
 <picture>
@@ -40,7 +40,7 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/trajetoria-yozakura.svg"><source media="(prefers-color-scheme: light)" srcset="assets/trajetoria-hanami.svg"><img src="assets/trajetoria-hanami.svg" width="100%" alt="Trajetória: agentes de IA e produto de dados no Caderninho de Receitas (dez 2026); residente em IA no Instituto Eldorado (ago 2026 – atual); arquitetura de soluções no Sócio Digital (nov – dez 2026); ciência de dados e NLP no VerificAI (set – out 2026); requisitos e modelagem de dados no IOGURT (mar – jul 2026); LicitaNow (mar – set 2024); Engenharia de Software na UnB (2022 – 2027).">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/trajetoria-yozakura.svg"><source media="(prefers-color-scheme: light)" srcset="assets/trajetoria-hanami.svg"><img src="assets/trajetoria-hanami.svg" width="100%" alt="Trajetória: residente em IA no Instituto Eldorado (ago 2026 – atual); agentes de IA e produto de dados no Caderninho de Receitas (dez 2026); arquitetura de soluções no Sócio Digital (nov – dez 2026); ciência de dados e NLP no VerificAI (set – out 2026); requisitos e modelagem de dados no IOGURT (mar – jul 2026); LicitaNow (mar – set 2024); Engenharia de Software na UnB (2022 – 2027).">
 </picture>
 
 <picture>
