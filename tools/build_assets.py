@@ -533,10 +533,10 @@ def project_card(theme, pr):
 # ---------- trajetória ----------
 
 TIMELINE = [
-    ("Agentes de IA e produto de dados", "Caderninho de Receitas · projeto pessoal",
-     "Site acessível, agente em Python com revisão humana, API do Claude e índice com CRITIC e entropia.", "dez 2026"),
     ("Residente em IA", "Instituto de Pesquisas Eldorado · TIC em Trilhas para IA (MCTI)",
      "Machine Learning, NLP e IA generativa aplicados a problemas reais, em equipe.", "ago 2026 – atual"),
+    ("Agentes de IA e produto de dados", "Caderninho de Receitas · projeto pessoal",
+     "Site acessível, agente em Python com revisão humana, API do Claude e índice com CRITIC e entropia.", "dez 2026"),
     ("Arquitetura de soluções", "Sócio Digital · copiloto fiscal com IA",
      "Camadas desacopladas, ADRs, LGPD e modelagem de ameaças (STRIDE, OWASP LLM).", "nov – dez 2026"),
     ("Ciência de dados e NLP", "VerificAI · confiabilidade de notícias",
@@ -633,12 +633,8 @@ def languages(theme):
 # ---------- agora ----------
 
 NOW = [
-    ("Residência em Inteligência Artificial", "Instituto de Pesquisas Eldorado", "ago 2026 – atual",
-     "Programa TIC em Trilhas para IA (MCTI): Machine Learning, NLP, IA generativa com RAG e arquitetura de soluções."),
-    ("Caderninho de Receitas", "Projeto pessoal · acervo com agente de IA", "dez 2026",
-     "Site com 169 sobremesas e um agente em Python que calcula o quanto cada receita é fácil de comprar."),
-    ("Sócio Digital", "Projeto · copiloto fiscal com IA generativa", "nov – dez 2026",
-     "Arquitetura multiagente com RAG e cálculo tributário determinístico, em equipe de cinco pessoas."),
+    ("Residência em Inteligência Artificial", "Instituto de Pesquisas Eldorado · TIC em Trilhas para IA (MCTI)", "ago 2026 – atual",
+     "Machine Learning, NLP, IA generativa e análise de dados aplicados a problemas reais, em equipe, com avaliação por métricas."),
 ]
 
 
